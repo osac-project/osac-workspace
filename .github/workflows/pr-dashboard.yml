@@ -16,6 +16,11 @@ permissions:
   contents: read
   pages: write
   id-token: write
+  # The dashboards read open pull requests and their checks. The other
+  # repositories they cover are public.
+  pull-requests: read
+  checks: read
+  statuses: read
 
 concurrency:
   group: pr-dashboard-pages
@@ -40,7 +45,7 @@ jobs:
       - name: Generate all dashboards
         working-directory: tools/pr-notify
         env:
-          GH_TOKEN: ${{ secrets.OSAC_BOT_PAT }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           template_dir="../../docs/pr-dashboard"
           for config in config*.example.toml; do
