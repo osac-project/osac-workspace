@@ -63,7 +63,7 @@ Note: `fulfillment-api` and `fulfillment-common` were merged into `fulfillment-s
 
 | Component | Description | AGENTS.md |
 |-----------|-------------|-----------|
-| [`osac`](https://github.com/osac-project/osac) | Mono-repo: `fulfillment-service` + `osac-operator` + `osac-aap` + `osac-installer` + `bare-metal-fulfillment-operator` + `osac-csi-driver` + `osac-metering` (see subdirectories below) | — |
+| [`osac`](https://github.com/osac-project/osac) | Mono-repo: `fulfillment-service` + `osac-operator` + `osac-aap` + `osac-installer` + `bare-metal-fulfillment-operator` + `osac-csi-driver` + `osac-metering` + `osac-ui` (see subdirectories below) | — |
 | `osac/fulfillment-service` | gRPC server + REST gateway, PostgreSQL, integrated API definitions | Yes |
 | `osac/osac-operator` | Kubernetes operator for OpenShift clusters via Hosted Control Planes | Yes |
 | `osac/osac-aap` | Ansible Automation Platform roles for infrastructure provisioning | Yes |
@@ -71,8 +71,8 @@ Note: `fulfillment-api` and `fulfillment-common` were merged into `fulfillment-s
 | `osac/bare-metal-fulfillment-operator` | Kubernetes operator for bare metal fulfillment | Yes |
 | `osac/osac-csi-driver` | CSI storage driver, routes to vendor backends via fulfillment-service storage tiers | Yes |
 | `osac/osac-metering` | Metering pipeline for resource usage events and Kafka publishing | Yes |
+| [`osac/osac-ui`](osac/osac-ui/AGENTS.md) | React + PatternFly web console and Go API proxy | Yes |
 | [`osac-test-infra`](https://github.com/osac-project/osac-test-infra) | Integration testing infrastructure | — |
-| [`osac-ui`](https://github.com/osac-project/osac-ui) | OSAC UI web console | Yes |
 | [`enhancement-proposals`](https://github.com/osac-project/enhancement-proposals) | Design documents and RFCs | — |
 | [`docs`](https://github.com/osac-project/docs) | Architecture docs and guides (see `osac-docs/architecture/`) | — |
 
@@ -90,7 +90,7 @@ This workspace has no build step of its own. Each component repo documents build
 | `osac/osac-csi-driver/`                 | `make build` | `make test`              | `make lint`           |
 | `osac/osac-metering/`                   | —            | —                        | —                     |
 | `osac-test-infra/`                      | —            | —                        | `make lint`           |
-| `osac-ui/`                              | `pnpm build` | `pnpm test`              | `pnpm lint`            |
+| `osac/osac-ui/`                         | `pnpm build` | `pnpm test`              | `pnpm lint`            |
 
 `osac/osac-installer/`'s `make helm-lint` fails unconditionally as shipped — `charts/osac/`'s values schema requires non-empty `service.externalHostname`/`internalHostname`, which every real values file leaves blank for runtime injection. See `skills/create-pr/references/validation-commands.md`'s `osac-installer` validation block for the `--set` overrides needed to actually run it.
 
@@ -145,7 +145,7 @@ own CI (`publish-osac-installer-chart.yaml` and each component's tag-triggered i
 workflow) at release time — not by a feature PR. What still needs an explicit update:
 
 - **New CRD types** in `osac-operator` → register in the `fulfillment-service` reconciler (an in-repo change, same PR)
-- **`osac-ui`** → a real external dependency (OCI chart + image, version-tagged), bumped deliberately when a new release is needed
+- **OSAC UI** → source and chart live in `osac/osac-ui/`; `osac-installer` tracks the chart as a local dependency and rewrites it to the OCI chart reference for releases
 
 See `reference/CONVENTIONS.md` for the full dependency table (a hand-trimmed excerpt symlinked to `osac/docs/CONVENTIONS.md` — see that file's `README.md` for provenance).
 
@@ -277,15 +277,15 @@ Author and lint skills in [`osac-ai-skills`](https://github.com/osac-project/osa
 ## Architecture
 
 ```text
-osac/                              Mono-repo: fulfillment-service + osac-operator + osac-aap + osac-installer + bare-metal-fulfillment-operator + osac-csi-driver
+osac/                              Mono-repo: fulfillment-service + osac-operator + osac-aap + osac-installer + bare-metal-fulfillment-operator + osac-csi-driver + osac-ui
   fulfillment-service              gRPC/REST API server, PostgreSQL, resource lifecycle
   osac-operator                    Kubernetes operator, provisions via AAP + Hosted Control Planes
   osac-aap                         Ansible playbooks for infrastructure provisioning
   osac-installer                   Helm charts, deploys all components to OpenShift
   bare-metal-fulfillment-operator  Kubernetes operator for bare metal fulfillment
   osac-csi-driver                  CSI storage driver, routes to vendor backends via storage tiers
+  osac-ui                          Web console (React, PatternFly 6, pnpm workspace) and Go API proxy
 osac-test-infra                    E2E test playbooks against fulfillment-service gRPC API
-osac-ui                            Web console (React, PatternFly 6, pnpm workspace)
 enhancement-proposals              Design documents and RFCs
 osac-docs                          Architecture docs and guides
 ```
