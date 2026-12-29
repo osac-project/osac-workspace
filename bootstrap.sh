@@ -135,7 +135,6 @@ ensure_fork_remote() {
 REPOS=(
   "osac"
   "osac-test-infra"
-  "osac-ui"
   "enhancement-proposals"
   "docs:osac-docs"
 )
